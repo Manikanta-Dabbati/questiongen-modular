@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Contest Leaderboard - QuestionGen{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .container-custom {
+        max-width: 900px;
+        padding: 45px;
+        text-align: center;
+    }
+    .container-custom h1 {
+        color: var(--blue);
+        font-size: 2.3rem;
+        margin-bottom: 15px; /* Adjusted margin */
+        text-align: center;
+    }
+    .contest-info { /* Added specific style for contest info */
+        color: var(--dark-text);
+        font-size: 1.1rem;
+        margin-bottom: 35px;
+    }
+    .leaderboard-table {
+        background-color: var(--card-bg);
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-medium);
+        padding: 20px;
+        margin-top: 20px;
+    }
+    .leaderboard-table table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+    .leaderboard-table th, .leaderboard-table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--dark-text);
+    }
+    .leaderboard-table th {
+        background-color: var(--light-bg);
+        font-weight: 600;
+        color: var(--blue);
+    }
+    .leaderboard-table tbody tr:nth-child(even) {
+        background-color: var(--light-bg-alt);
+    }
+    .leaderboard-table tbody tr:hover {
+        background-color: var(--light-bg);
+    }
+    .leaderboard-table td.rank {
+        font-weight: bold;
+        color: var(--primary-green);
+    }
+    .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 30px;
+        color: var(--blue);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+    .back-link:hover {
+        color: var(--dark-blue);
+        text-decoration: underline;
+    }
+    .no-data-message {
+        padding: 20px;
+        color: #6c757d;
+        font-style: italic;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-custom">
+    <h1><i class="fas fa-crown"></i> Contest Leaderboard</h1>
+    {# Display contest name if available, otherwise fallback to ID #}
+    <p class="contest-info">Leaderboard for Contest: **{{ contest.name if contest and contest.name else contest_id }}**</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if leaderboard_data %}
+    <div class="leaderboard-table">
+        <table>
+            <thead>
+                <tr>
+                    <th class="rank">Rank</th>
+                    <th>Participant</th>
+                    <th>Score</th>
+                    <th>Total Questions</th>
+                    <th>Time Taken</th>
+                    <th>Attempt Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in leaderboard_data %}
+                <tr>
+                    <td class="rank">{{ loop.index }}</td>
+                    <td>{{ entry.username | default('N/A') }}</td> {# Use default filter #}
+                    <td>{{ entry.score | default(0) }}</td>
+                    {# Use total_questions from the outer contest object, not individual entry #}
+                    <td>{{ total_questions | default(0) }}</td>
+                    <td>
+                        {# Safely display quiz_duration_seconds #}
+                        {% if entry.quiz_duration_seconds is defined and entry.quiz_duration_seconds is not none %}
+                            {{ (entry.quiz_duration_seconds / 60) | round(1) }} min
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        {# Safely display timestamp #}
+                        {% if entry.timestamp is defined and entry.timestamp is not none %}
+                            {{ entry.timestamp.strftime('%Y-%m-%d %H:%M') }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="no-data-message">No one has completed this contest yet!</p>
+    {% endif %}
+
+    <a href="{{ url_for('contest.contest_list') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to All Contests</a>
+</div>
+{% endblock %}

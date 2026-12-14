@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Topic-Based Quiz - QuestionGen{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .topic-quiz-container {
+        background-color: #fff;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        width: 90%;
+        max-width: 600px;
+        text-align: center;
+        animation: fadeInScale 0.8s ease-out;
+        margin: 50px auto;
+    }
+    .topic-quiz-container h2 {
+        color: #007bff;
+        margin-bottom: 30px;
+        font-weight: 600;
+    }
+    .topic-quiz-container .form-group {
+        margin-bottom: 25px;
+        text-align: left;
+    }
+    .topic-quiz-container label {
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 8px;
+        display: block;
+    }
+    .topic-quiz-container input[type="text"],
+    .topic-quiz-container select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .topic-quiz-container input[type="text"]:focus,
+    .topic-quiz-container select:focus {
+        border-color: #80bdff;
+        outline: 0;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    .btn-generate-topic {
+        background-color: #28a745;
+        border-color: #28a745;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+        width: 100%;
+        max-width: 250px;
+        margin-top: 20px;
+    }
+    .btn-generate-topic:hover {
+        background-color: #218838;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+    .loading-spinner {
+        display: none;
+        margin-top: 20px;
+    }
+    .loading-spinner .spinner-border {
+        color: #007bff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="topic-quiz-container">
+    <h2>Quiz on a Topic</h2>
+    <p>Enter a topic, and we'll generate MCQs for you!</p>
+
+    <form method="POST" action="{{ url_for('generate_topic_mcqs') }}" id="topicForm">
+        <div class="form-group">
+            <label for="topic">Topic:</label>
+            <input type="text" id="topic" name="topic" class="form-control" placeholder="e.g., Photosynthesis, World War II, Python Programming" required>
+        </div>
+        <div class="form-group">
+            <label for="num_questions_topic">Number of Questions:</label>
+            <select class="form-control" id="num_questions_topic" name="num_questions_topic">
+                <option value="5" selected>5</option>
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-generate-topic">Generate Topic MCQs</button>
+    </form>
+
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+        <p class="mt-2">Generating questions for "{{ topic_name }}". This might take a moment...</p>
+    </div>
+
+    <div class="auth-links mt-4">
+        <a href="{{ url_for('dashboard') }}">Back to Main Dashboard</a>
+    </div>
+</div>
+
+<script>
+    document.getElementById('topicForm').addEventListener('submit', function() {
+        document.getElementById('loadingSpinner').style.display = 'block';
+        this.querySelector('button[type="submit"]').setAttribute('disabled', 'disabled');
+    });
+</script>
+{% endblock %}

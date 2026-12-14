@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}User Profile - QuestionGen{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="text-center mb-4">Your Profile & Settings</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card p-4 mb-4">
+                <h4 class="mb-3">Account Information</h4>
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Role:</strong> {{ user.role | title }}</p>
+                <p><strong>Member Since:</strong> {{ user._id.generation_time.strftime('%Y-%m-%d %H:%M') }}</p>
+                
+                <hr>
+
+                <h4 class="mb-3">Update Password</h4>
+                <form action="{{ url_for('user.user_profile') }}" method="POST">
+                    <div class="form-group">
+                        <label for="current_password">Current Password</label>
+                        <input type="password" class="form-control" id="current_password" name="current_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new_password">New Password</label>
+                        <input type="password" class="form-control" id="new_password" name="new_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm_password">Confirm New Password</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-4">
+                <h4 class="mb-3">App Settings</h4>
+                <div class="form-group d-flex justify-content-between align-items-center">
+                    <label for="dark_mode_toggle" class="mb-0">Dark Mode:</label>
+                    <form action="{{ url_for('user.toggle_dark_mode') }}" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-sm {% if session.get('dark_mode') %}btn-dark{% else %}btn-light{% endif %}">
+                            {% if session.get('dark_mode') %}Disable{% else %}Enable{% endif %}
+                        </button>
+                    </form>
+                </div>
+
+                <h4 class="mt-4 mb-3 text-danger">Danger Zone</h4>
+                <p class="text-danger small">
+                    Deleting your account is permanent and cannot be undone.
+                </p>
+                <button type="button" class="btn btn-danger btn-block" data-toggle="modal" data-target="#deleteAccountModal">
+                    Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Account Deletion</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                Are you absolutely sure you want to delete your account? This will remove all your generated content and quiz history.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <form action="{{ url_for('user.delete_account') }}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-danger">Yes, Delete My Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

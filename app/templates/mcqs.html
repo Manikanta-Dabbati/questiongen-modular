@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Generated MCQs - QuestionGen{% endblock %}
+
+{% block extra_styles %}
+    <style>
+        body {
+            background: linear-gradient(135deg, #fceabb, #f8b500); /* Warm gradient */
+            padding-top: 30px;
+            padding-bottom: 50px;
+        }
+        .container-custom { /* Using the new generic container */
+            max-width: 850px; /* Wider for better MCQ display */
+            text-align: left;
+            padding: 45px;
+            box-shadow: var(--shadow-medium);
+        }
+        .container-custom h2 {
+            color: #d9534f; /* A warm, engaging color */
+            margin-bottom: 35px;
+            text-align: center;
+            font-size: 2.3rem;
+        }
+        .mcq-card {
+            background-color: #fcfcfc; /* Slightly off-white for cards */
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .mcq-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+        .mcq-card .card-body {
+            padding: 25px;
+        }
+        .mcq-card .card-title {
+            font-size: 1.3rem;
+            color: var(--blue);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .list-group-item {
+            border: none;
+            padding: 10px 0;
+            font-size: 1rem;
+            color: #444;
+            display: flex;
+            align-items: flex-start;
+        }
+        .list-group-item strong {
+            margin-right: 8px;
+            color: #333;
+            font-weight: 700;
+        }
+        .mcq-card .text-success {
+            font-size: 1.05rem;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #e0e0e0;
+            color: var(--primary-green) !important;
+            font-weight: 600;
+        }
+        .btn-group-custom {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+        .btn-download, .btn-quiz, .btn-back {
+            padding: 12px 25px;
+            border-radius: var(--border-radius-sm);
+            font-size: 1.05rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .btn-download {
+            background-color: #17a2b8; /* Info blue */
+            border-color: #17a2b8;
+            color: white;
+        }
+        .btn-download:hover {
+            background-color: #138496;
+            border-color: #117a8b;
+            transform: translateY(-2px);
+        }
+        .btn-quiz {
+            background-color: #ffc107; /* Warning yellow */
+            border-color: #ffc107;
+            color: #333;
+        }
+        .btn-quiz:hover {
+            background-color: #e0a800;
+            border-color: #d39e00;
+            transform: translateY(-2px);
+        }
+        .btn-back {
+            background-color: var(--primary-green);
+            border-color: var(--primary-green);
+            color: white;
+        }
+        .btn-back:hover {
+            background-color: var(--dark-green);
+            border-color: var(--dark-green);
+            transform: translateY(-2px);
+        }
+        .no-mcqs-message {
+            margin-top: 30px;
+            font-size: 1.1rem;
+            color: #777;
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container-custom {
+                padding: 30px 20px;
+            }
+            .mcq-card .card-title {
+                font-size: 1.2rem;
+            }
+            .list-group-item {
+                font-size: 0.95rem;
+            }
+            .btn-group-custom {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            .btn-download, .btn-quiz, .btn-back {
+                width: 80%;
+                max-width: 300px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="container-custom">
+    <h2>Generated MCQs</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if mcqs %}
+        {% for mcq in mcqs %}
+            <div class="card mcq-card">
+                <div class="card-body">
+                    <h5 class="card-title">Q{{ loop.index }}. {{ mcq.question }}</h5>
+                    <ul class="list-group">
+                        {% for option in mcq.options %}
+                            <li class="list-group-item">
+                                <strong>{{ option.label }}.</strong> {{ option.text }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <p class="mt-2 text-success"><strong>Answer:</strong> {{ mcq.answer }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-center no-mcqs-message">No MCQs were generated. Please go back and generate some.</p>
+    {% endif %}
+
+  <div class="btn-group-custom">
+    {# Corrected PDF download without answers #}
+    <a href="{{ url_for('mcq.generate_pdf', mcq_id=history_id, include_answers='false') }}" class="btn btn-download">
+        <i class="fas fa-file-download"></i> Download PDF (No Answers)
+    </a>
+    {# Corrected PDF download with answers #}
+    <a href="{{ url_for('mcq.generate_pdf', mcq_id=history_id, include_answers='true') }}" class="btn btn-download">
+        <i class="fas fa-file-download"></i> Download PDF (With Answers)
+    </a>
+    {# Corrected Start Quiz link #}
+    <a href="{{ url_for('mcq.start_quiz', history_id=history_id) }}" class="btn btn-quiz">
+        <i class="fas fa-play-circle"></i> Start Quiz
+    </a>
+    {# This link is likely already correct #}
+    <a href="{{ url_for('core.dashboard') }}" class="btn btn-back">
+        <i class="fas fa-redo"></i> Generate New MCQs
+    </a>
+</div>
+</div>
+{% endblock %}

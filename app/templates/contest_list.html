@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Contests - QuestionGen{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        color: var(--blue);
+        margin: 3rem 0 2rem;
+        text-align: center;
+    }
+
+    .contest-card {
+        background-color: var(--card-bg);
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-medium);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .contest-card h2 {
+        font-size: 2rem;
+        color: var(--primary-green);
+        margin-bottom: 0.8rem;
+    }
+
+    .contest-card p {
+        font-size: 1.1rem;
+        color: var(--dark-text);
+        margin-bottom: 0.5rem;
+    }
+
+    .badge {
+        font-size: 0.95rem;
+        padding: 0.3em 0.6em;
+        border-radius: 0.3em;
+    }
+
+    .badge-success {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .badge-info {
+        background-color: #17a2b8;
+        color: white;
+    }
+
+    .badge-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .btn-join, .btn-info-custom {
+        background-color: var(--blue);
+        color: white;
+        padding: 0.6rem 1.2rem;
+        font-size: 1rem;
+        border-radius: var(--border-radius-sm);
+        text-decoration: none;
+        margin-right: 0.5rem;
+        display: inline-block;
+    }
+
+    .btn-info-custom {
+        background-color: #17a2b8;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+        color: white;
+        padding: 0.6rem 1rem;
+        font-size: 1rem;
+        border: none;
+        border-radius: var(--border-radius-sm);
+        cursor: pointer;
+    }
+
+    .contest-actions {
+        margin-top: 1.5rem;
+    }
+
+    .no-contests-message {
+        font-size: 1.2rem;
+        color: #6c757d;
+        text-align: center;
+        padding: 2rem;
+    }
+
+    .no-contests-message a {
+        color: var(--blue);
+        text-decoration: underline;
+    }
+
+    .back-link {
+        display: block;
+        text-align: center;
+        margin: 3rem 0 1rem;
+        font-size: 1.2rem;
+        color: var(--blue);
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+        color: var(--dark-blue);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- My Contests -->
+    <h1 class="section-title"><i class="fas fa-user-tag"></i> My Contests</h1>
+    {% if my_contests %}
+        {% for contest in my_contests %}
+            <div class="contest-card">
+                <h2>{{ contest.contest_name }}</h2>
+                <p class="host-info">Hosted by: <strong>{{ contest.host_username }}</strong></p>
+                {% if contest.description %}<p>{{ contest.description }}</p>{% endif %}
+                <p>Questions: <strong>{{ contest.num_questions }}</strong></p>
+                <p>
+                    Status:
+                    <strong>
+                        {% if contest.status == 'active' %}
+                            <span class="badge badge-success">{{ contest.status.capitalize() }}</span>
+                        {% elif contest.status == 'upcoming' %}
+                            <span class="badge badge-info">{{ contest.status.capitalize() }}</span>
+                        {% else %}
+                            <span class="badge badge-secondary">{{ contest.status.capitalize() }}</span>
+                        {% endif %}
+                    </strong>
+                    {% if contest.end_time %}
+                        (Ends: {{ contest.end_time.strftime('%Y-%m-%d %H:%M') }})
+                    {% endif %}
+                </p>
+                <p>
+                    Privacy:
+                    <strong>
+                        {% if contest.privacy_setting == 'public' %}
+                            Public
+                        {% else %}
+                            Private
+                            {% if contest.password %}
+                                <i class="fas fa-lock" title="Password Protected"></i>
+                            {% else %}
+                                <i class="fas fa-link" title="Link Access Only"></i>
+                            {% endif %}
+                        {% endif %}
+                    </strong>
+                </p>
+                <div class="contest-actions">
+                    <a href="{{ url_for('contest.join_contest', unique_link_id=contest.unique_link_id) }}" class="btn-join">
+                        {% if contest.status == 'active' %}
+                            Join Contest
+                        {% elif contest.status == 'upcoming' %}
+                            View Details
+                        {% else %}
+                            View Results
+                        {% endif %}
+                    </a>
+                    {% if contest.is_host %}
+                        <form action="{{ url_for('contest.delete_contest',  contest_id=contest._id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this contest and all its associated quiz data? This action cannot be undone.');">
+                            <button type="submit" class="btn-danger">
+                                <i class="fas fa-trash-alt"></i> Delete Contest
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="no-contests-message">
+            You haven't created any contests yet. Why not <a href="{{ url_for('contest.create_contest') }}">create one</a>?
+        </p>
+    {% endif %}
+
+    <!-- Public Contests -->
+    <h1 class="section-title"><i class="fas fa-globe"></i> All Public Contests</h1>
+    {% if public_contests %}
+        {% for contest in public_contests %}
+            <div class="contest-card">
+                <h2>{{ contest.contest_name }}</h2>
+                <p class="host-info">Hosted by: <strong>{{ contest.host_username }}</strong></p>
+                {% if contest.description %}<p>{{ contest.description }}</p>{% endif %}
+                <p>Questions: <strong>{{ contest.num_questions }}</strong></p>
+                <p>
+                    Status:
+                    <strong>
+                        {% if contest.status == 'active' %}
+                            <span class="badge badge-success">{{ contest.status.capitalize() }}</span>
+                        {% elif contest.status == 'upcoming' %}
+                            <span class="badge badge-info">{{ contest.status.capitalize() }}</span>
+                        {% else %}
+                            <span class="badge badge-secondary">{{ contest.status.capitalize() }}</span>
+                        {% endif %}
+                    </strong>
+                    {% if contest.end_time %}
+                        (Ends: {{ contest.end_time.strftime('%Y-%m-%d %H:%M') }})
+                    {% endif %}
+                </p>
+                <p>
+                    Privacy:
+                    <strong>
+                        {% if contest.privacy_setting == 'public' %}
+                            Public
+                        {% else %}
+                            Private
+                            {% if contest.password %}
+                                <i class="fas fa-lock" title="Password Protected"></i>
+                            {% else %}
+                                <i class="fas fa-link" title="Link Access Only"></i>
+                            {% endif %}
+                        {% endif %}
+                    </strong>
+                </p>
+                <div class="contest-actions">
+                    <a href="{{ url_for('contest.join_contest', unique_link_id=contest.unique_link_id) }}" class="btn-join">
+                        {% if contest.status == 'active' %}
+                            Join Contest
+                        {% elif contest.status == 'upcoming' %}
+                            View Details
+                        {% else %}
+                            View Results
+                        {% endif %}
+                    </a>
+                    {% if contest.is_host %}
+                        <a href="{{ url_for('contest.contest_leaderboard', unique_link_id=contest.unique_link_id) }}" class="btn-info-custom">
+                            <i class="fas fa-medal"></i> Leaderboard
+                        </a>
+                        <form action="{{ url_for('contest.delete_contest', unique_link_id=contest.unique_link_id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this contest and all its associated quiz data? This action cannot be undone.');">
+                            <button type="submit" class="btn-danger">
+                                <i class="fas fa-trash-alt"></i> Delete Contest
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="no-contests-message">No public contests available to join right now.</p>
+    {% endif %}
+
+    <a href="{{ url_for('core.dashboard') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+</div>
+{% endblock %}

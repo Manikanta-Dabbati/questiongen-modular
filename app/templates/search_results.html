@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - QuestionGen{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="text-center mb-4">Search Results for "{{ search_topic }}"</h2>
+
+    {% if mcqs %}
+        {% for mcq in mcqs %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Q{{ loop.index }}. {{ mcq.question }}</h5>
+                <ul class="list-group">
+                    {% for option in mcq.options %}
+                        <li class="list-group-item">
+                            <strong>{{ option.label }}.</strong> {{ option.text }}
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p class="mt-2 text-success"><strong>Answer:</strong> {{ mcq.answer }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-center">No MCQs found for your search criteria. Please try a different topic.</p>
+    {% endif %}
+
+    <div class="btn-group-custom mt-4">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-back">Back to Generator</a>
+    </div>
+</div>
+{% endblock %}

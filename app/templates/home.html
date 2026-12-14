@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to QuestionGen{% endblock %}
+
+{% block extra_styles %}
+<style>
+    body {
+        background: linear-gradient(135deg, #a8c0ff, #3f2b96);
+        background-attachment: fixed;
+        background-size: cover;
+        background-repeat: no-repeat;
+    }
+
+    .home-card {
+        background-color: rgba(255, 255, 255, 0.96);
+        padding: 60px 50px;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-medium);
+        text-align: center;
+        max-width: 720px;
+        width: 90%;
+        margin: 0 auto;
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    .home-card h2 {
+        color: var(--primary-green);
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .home-card p {
+        font-size: 1.2rem;
+        line-height: 1.8;
+        color: #555;
+        margin-bottom: 40px;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .btn-group-custom {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .btn-signup, .btn-login {
+        padding: 14px 30px;
+        border-radius: var(--border-radius-lg);
+        font-size: 1.1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease-in-out;
+        text-decoration: none;
+        box-shadow: var(--shadow-light);
+    }
+
+    .btn-signup {
+        background-color: var(--primary-green);
+        border: 2px solid var(--primary-green);
+        color: white;
+    }
+
+    .btn-signup:hover {
+        background-color: var(--dark-green);
+        border-color: var(--dark-green);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-login {
+        background-color: var(--blue);
+        border: 2px solid var(--blue);
+        color: white;
+    }
+
+    .btn-login:hover {
+        background-color: var(--dark-blue);
+        border-color: var(--dark-blue);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    @media (max-width: 768px) {
+        .home-card {
+            padding: 40px 25px;
+        }
+
+        .home-card h2 {
+            font-size: 2rem;
+        }
+
+        .home-card p {
+            font-size: 1rem;
+        }
+
+        .btn-signup, .btn-login {
+            width: 100%;
+            max-width: 260px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="home-card">
+    <h2>Welcome to <span style="color: var(--blue);">QuestionGen</span></h2>
+    <p>
+        Your intelligent study companion. Effortlessly generate high-quality multiple-choice questions from any text or document, then quiz yourself to master the material and track your learning journey.
+    </p>
+    <div class="btn-group-custom">
+        <a href="{{ url_for('auth.signup') }}" class="btn btn-signup"><i class="fas fa-user-plus mr-1"></i> Sign Up</a>
+       <a href="{{ url_for('auth.login') }}" class="btn btn-login"><i class="fas fa-sign-in-alt mr-1"></i> Log In</a>
+    </div>
+</div>
+{% endblock %}

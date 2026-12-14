@@ -1,0 +1,11 @@
+Flask
+Flask-Bootstrap
+pymongo
+werkzeug
+python-dotenv
+gunicorn
+PyPDF2
+xhtml2pdf
+requests
+google-generativeai
+openai

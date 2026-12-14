@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}All Activity History - Admin Panel{% endblock %}
+
+{% block extra_styles %}
+    <style>
+        body {
+            background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+            padding-top: 30px;
+            padding-bottom: 50px;
+        }
+        .container-custom {
+            max-width: 1000px;
+            padding: 45px;
+            text-align: left;
+            box-shadow: var(--shadow-medium);
+        }
+        .container-custom h1 {
+            color: var(--heading-color);
+            font-size: 2.3rem;
+            margin-bottom: 35px;
+            text-align: center;
+        }
+        .history-card {
+            background-color: #fcfcfc;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .history-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+        .history-card .card-header {
+            background-color: #eaf7ed;
+            color: #155724;
+            padding: 15px 25px;
+            border-bottom: 1px solid #c3e6cb;
+            border-top-left-radius: var(--border-radius-sm);
+            border-top-right-radius: var(--border-radius-sm);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+        .history-card .card-body {
+            padding: 25px;
+        }
+        .history-item-toggle {
+            cursor: pointer;
+            color: var(--blue);
+            font-weight: 600;
+        }
+        .history-item-toggle:hover {
+            color: var(--dark-blue);
+            text-decoration: underline;
+        }
+        .history-details {
+            margin-top: 20px;
+            border-top: 1px dashed #eee;
+            padding-top: 20px;
+        }
+        .history-details h6 {
+            color: #555;
+            margin-bottom: 15px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .history-details ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .history-details ul li {
+            margin-bottom: 10px;
+            font-size: 1rem;
+            color: #444;
+        }
+        .history-details ul li strong {
+            color: #333;
+        }
+        .history-details .text-success {
+            color: var(--primary-green) !important;
+            font-weight: 600;
+        }
+        .history-details .text-danger {
+            color: #dc3545 !important;
+            font-weight: 600;
+        }
+        .correct-answer-text {
+            font-weight: 600;
+            margin-top: 10px;
+            color: #555;
+        }
+        .correct-answer-text strong {
+            color: var(--primary-green);
+        }
+        .no-history {
+            font-size: 1.1rem;
+            color: #777;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 40px;
+            padding: 12px 25px;
+            background-color: var(--blue);
+            color: white;
+            border-radius: var(--border-radius-sm);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .back-link:hover {
+            background-color: var(--dark-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container-custom {
+                padding: 30px 20px;
+            }
+            .container-custom h1 {
+                font-size: 2rem;
+            }
+            .history-card .card-header {
+                font-size: 1rem;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .history-item-toggle {
+                margin-top: 10px;
+            }
+            .back-link {
+                width: 90%;
+                max-width: 300px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="container-custom">
+        <h1><i class="fas fa-clipboard-list"></i> All Activity History</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if history_items %}
+            {% for item in history_items %}
+                <div class="card history-card">
+                    <div class="card-header">
+                        <span>
+                            <strong>User:</strong> {{ item.username }} |
+                            {% if item.type == 'quiz' %}
+                                <i class="fas fa-question-circle"></i> Quiz completed on {{ item.timestamp.strftime('%Y-%m-%d %H:%M') }}
+                            {% elif item.type == 'generation' %}
+                                <i class="fas fa-file-alt"></i> MCQs generated on {{ item.timestamp.strftime('%Y-%m-%d %H:%M') }}
+                            {% endif %}
+                        </span>
+                        <a class="history-item-toggle" data-toggle="collapse" href="#details-{{ item._id }}" role="button" aria-expanded="false" aria-controls="details-{{ item._id }}">
+                            View Details <i class="fas fa-chevron-down"></i>
+                        </a>
+                    </div>
+                    <div class="collapse" id="details-{{ item._id }}">
+                        <div class="card-body history-details">
+                            {% if item.type == 'quiz' %}
+                                <p><strong>Score:</strong> {{ item.score }}/{{ item.total_questions }}</p>
+                                <h6>Questions:</h6>
+                                <ol class="list-unstyled">
+                                    {% for details in item.quiz_details %}
+                                        <li>
+                                            <p><strong>Q{{ loop.index }}.</strong> {{ details.question }}</p>
+                                            <ul class="list-group list-group-flush">
+                                                {% for option in details.options %}
+                                                    <li class="list-group-item">
+                                                        {{ option.label }}. {{ option.text }}
+                                                        {% if option.label == details.user_choice %}
+                                                            {% if details.is_correct %}
+                                                                <span class="text-success ml-2"><i class="fas fa-check-circle"></i> (User's Answer - Correct)</span>
+                                                            {% else %}
+                                                                <span class="text-danger ml-2"><i class="fas fa-times-circle"></i> (User's Answer - Incorrect)</span>
+                                                            {% endif %}
+                                                        {% endif %}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                            <p class="correct-answer-text"><strong>Correct Answer:</strong> {{ details.correct_answer_label }}. {{ details.correct_answer_text }}</p>
+                                            <hr>
+                                        </li>
+                                    {% endfor %}
+                                </ol>
+                            {% elif item.type == 'generation' %}
+                                <p><strong>Source:</strong> {{ item.source_type | capitalize }}</p>
+                                <p><strong>Questions Generated:</strong> {{ item.num_questions_generated }}</p>
+                                <h6>Generated MCQs:</h6>
+                                <ol class="list-unstyled">
+                                    {% for mcq in item.mcqs %}
+                                        <li>
+                                            <p><strong>Q{{ loop.index }}.</strong> {{ mcq.question }}</p>
+                                            <ul class="list-group list-group-flush">
+                                                {% for option in mcq.options %}
+                                                    <li class="list-group-item">
+                                                        {{ option.label }}. {{ option.text }}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                            <p class="correct-answer-text"><strong>Answer:</strong> {{ mcq.answer }}</p>
+                                            <hr>
+                                        </li>
+                                    {% endfor %}
+                                </ol>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-history">No activity history available yet.</p>
+        {% endif %}
+        <a href="{{ url_for('admin.dashboard') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Admin Dashboard</a>
+    </div>
+{% endblock %}

@@ -1,0 +1,61 @@
+/* static/dark_mode.css */
+
+.dark-mode {
+    --light-bg: #212529; /* Dark background */
+    --mid-light-bg: #343a40; /* Slightly lighter dark */
+    --dark-text: #e9ecef; /* Light text */
+    --heading-text: #f8f9fa; /* Lighter headings */
+    --card-bg: #2d3238; /* Darker card background */
+    --border-color: #495057; /* Darker borders */
+    --shadow-light: 0 0.125rem 0.25rem rgba(255, 255, 255, 0.05);
+    --shadow-medium: 0 0.5rem 1rem rgba(255, 255, 255, 0.1);
+
+    background: var(--light-bg);
+    color: var(--dark-text);
+}
+
+.dark-mode .navbar {
+    background-color: var(--card-bg);
+    border-bottom-color: var(--border-color);
+}
+.dark-mode .navbar-brand {
+    color: var(--heading-text) !important;
+}
+.dark-mode .navbar-nav .nav-link {
+    color: var(--dark-text) !important;
+}
+.dark-mode .navbar-nav .nav-link:hover {
+    color: var(--primary-color) !important; /* Keep primary color for hover */
+}
+
+.dark-mode .container-custom,
+.dark-mode .card,
+.dark-mode .flash-messages .alert {
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+    box-shadow: var(--shadow-medium);
+}
+
+.dark-mode h1, .dark-mode h2, .dark-mode h3, .dark-mode h4, .dark-mode h5, .dark-mode h6,
+.dark-mode .form-group label {
+    color: var(--heading-text);
+}
+
+.dark-mode .form-control, .dark-mode .form-control-file, .dark-mode .form-select {
+    background-color: #3f444a; /* Darker input background */
+    border-color: var(--border-color);
+    color: var(--dark-text);
+}
+.dark-mode .form-control::placeholder {
+    color: #adb5bd; /* Lighter placeholder text */
+}
+.dark-mode .form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.dark-mode footer {
+    background-color: var(--mid-light-bg);
+    border-top-color: var(--border-color);
+    color: var(--secondary-color);
+}

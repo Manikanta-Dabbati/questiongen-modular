@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}{{ contest_name }} - Contest Quiz{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .container-custom {
+        max-width: 800px;
+        padding: 45px;
+        text-align: left;
+    }
+    .container-custom h1 {
+        color: var(--blue);
+        font-size: 2.3rem;
+        margin-bottom: 25px;
+        text-align: center;
+    }
+    .contest-info {
+        font-size: 1.1rem;
+        color: var(--secondary-text);
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    .quiz-card {
+        background-color: var(--card-bg);
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-medium);
+        padding: 30px;
+        margin-top: 20px;
+    }
+    .quiz-card h2 {
+        font-size: 1.7rem;
+        color: var(--primary-green);
+        margin-bottom: 20px;
+    }
+    .question-text {
+        font-size: 1.25rem;
+        font-weight: 500;
+        margin-bottom: 25px;
+        line-height: 1.6;
+        color: var(--dark-text);
+    }
+    .options-list {
+        list-style-type: none;
+        padding: 0;
+    }
+    .option-item {
+        margin-bottom: 15px;
+    }
+    .option-label {
+        display: block;
+        padding: 15px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-sm);
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+        font-size: 1.1rem;
+        color: var(--dark-text);
+    }
+    .option-label:hover {
+        background-color: var(--light-bg);
+        border-color: var(--blue);
+    }
+    .option-label input[type="radio"] {
+        margin-right: 15px;
+        transform: scale(1.2);
+    }
+    .btn-submit-answer {
+        background-color: var(--blue);
+        border-color: var(--blue);
+        color: white;
+        padding: 12px 25px;
+        font-size: 1.15rem;
+        border-radius: var(--border-radius-sm);
+        transition: background-color 0.3s ease;
+        width: 100%;
+        margin-top: 30px;
+    }
+    .btn-submit-answer:hover {
+        background-color: var(--dark-blue);
+        border-color: var(--dark-blue);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-custom">
+    <h1>Contest: {{ contest_name }}</h1>
+    <p class="contest-info">Question {{ question_number }} of {{ total_questions }}</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if question %}
+    <div class="quiz-card">
+        <form method="POST" action="{{ url_for('contest.contest_quiz_page', unique_link_id=contest_unique_link_id, question_number=question_number) }}">
+            <input type="hidden" name="contest_unique_link_id" value="{{ contest_unique_link_id }}">
+            <h2 class="question-text">{{ question_number }}. {{ question.question }}</h2>
+            
+            <ul class="options-list">
+                {% for option in question.options %}
+                    <li class="option-item">
+                        <label class="option-label">
+                            <input type="radio" name="user_answer" value="{{ option.label }}" required>
+                            {{ option.label }}. {{ option.text }}
+                        </label>
+                    </li>
+                {% endfor %}
+            </ul>
+            <button type="submit" class="btn btn-primary btn-submit-answer">Next Question</button>
+        </form>
+    </div>
+ {% else %}
+    <p class="no-contests-message">No question available for this contest.</p>
+    <a href="{{ url_for('contest.contest_list') }}" class="btn btn-primary-custom">Back to Contests</a>
+    {% endif %}
+</div>
+{% endblock %}

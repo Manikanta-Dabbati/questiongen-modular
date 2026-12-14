@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Contest Results - QuestionGen{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .container-custom {
+        max-width: 700px;
+        padding: 45px;
+        text-align: center;
+    }
+    .container-custom h1 {
+        color: var(--blue);
+        font-size: 2.3rem;
+        margin-bottom: 35px;
+        text-align: center;
+    }
+    .results-card {
+        background-color: var(--card-bg);
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-medium);
+        padding: 30px;
+        margin-top: 20px;
+    }
+    .results-card h2 {
+        color: var(--primary-green);
+        font-size: 2rem;
+        margin-bottom: 20px;
+    }
+    .results-card p {
+        font-size: 1.2rem;
+        color: var(--dark-text);
+        margin-bottom: 10px;
+    }
+    .score-highlight {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: var(--blue);
+        margin-top: 20px;
+        margin-bottom: 30px;
+    }
+    .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 30px;
+        color: var(--blue);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+    .back-link:hover {
+        color: var(--dark-blue);
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-custom">
+    <h1><i class="fas fa-trophy"></i> Contest Quiz Results</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+   <div class="results-card">
+        <h2>Quiz Completed!</h2>
+        <p>You answered {{ score }} out of {{ total_questions }} questions correctly.</p>
+        <div class="score-highlight">{{ score }} / {{ total_questions }}</div>
+
+        {% if quiz_duration_seconds %}
+            <p>Time Taken: {{ (quiz_duration_seconds / 60) | round(1) }} minutes</p>
+        {% endif %}
+
+        {% if contest_unique_link_id %}
+            <a href="{{ url_for('contest.contest_leaderboard', unique_link_id=contest_unique_link_id) }}" class="btn btn-primary-custom mt-3">
+                <i class="fas fa-medal"></i> View Leaderboard
+            </a>
+        {% endif %}
+    </div>
+    <a href="{{ url_for('contest.contest_list') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to All Contests</a>
+</div>
+{% endblock %}

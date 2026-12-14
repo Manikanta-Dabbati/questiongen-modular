@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - QuestionGen{% endblock %}
+
+{% block extra_styles %}
+<style>
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: linear-gradient(135deg, #fce4ec, #e0f2f1, #e3f2fd);
+        background-size: 300% 300%;
+        animation: animated-bg 15s ease infinite;
+        z-index: -1;
+        opacity: 0.2;
+    }
+    @keyframes animated-bg {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+
+    .auth-card {
+        max-width: 480px;
+        margin: auto;
+        padding: 40px 30px;
+        background-color: var(--card-bg);
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-medium);
+        animation: fadeIn 0.8s ease-in;
+    }
+
+    .auth-card h2 {
+        color: var(--primary-green);
+        font-weight: 700;
+        margin-bottom: 25px;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: var(--dark-text);
+    }
+
+    .form-control {
+        padding: 12px;
+        border-radius: var(--border-radius-sm);
+    }
+
+    .form-password {
+        position: relative;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 15px;
+        top: 36px;
+        cursor: pointer;
+        color: #999;
+    }
+
+    .btn-signup {
+        background-color: var(--primary-green);
+        font-size: 1.1rem;
+        padding: 12px;
+        font-weight: 600;
+        width: 100%;
+        border-radius: var(--border-radius-sm);
+    }
+
+    .btn-signup:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    .spinner-border {
+        width: 1.2rem;
+        height: 1.2rem;
+        margin-left: 8px;
+    }
+
+    .social-login {
+        margin-top: 20px;
+    }
+
+    .social-login .btn {
+        width: 100%;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .auth-footer {
+        margin-top: 20px;
+        font-size: 0.95rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h2><i class="fas fa-user-plus"></i> Create Your Account</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" id="signupForm">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" name="username" id="username" class="form-control" required>
+        </div>
+        <div class="form-group form-password">
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" class="form-control" required>
+            <span class="toggle-password" onclick="togglePassword('password')"><i class="fas fa-eye"></i></span>
+        </div>
+        <div class="form-group form-password">
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" name="confirm_password" id="confirm_password" class="form-control" required>
+            <span class="toggle-password" onclick="togglePassword('confirm_password')"><i class="fas fa-eye"></i></span>
+        </div>
+        <button type="submit" class="btn btn-signup" id="signupBtn">
+            Sign Up <span id="spinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+        </button>
+    </form>
+
+    <div class="social-login">
+        <button class="btn btn-outline-danger"><i class="fab fa-google"></i> Sign up with Google</button>
+        <button class="btn btn-outline-dark"><i class="fab fa-github"></i> Sign up with GitHub</button>
+    </div>
+
+    <p class="auth-footer">Already have an account? <a href="{{ url_for('auth.login') }}">Log In</a></p>
+</div>
+
+<script>
+    function togglePassword(id) {
+        const input = document.getElementById(id);
+        const icon = input.nextElementSibling.querySelector("i");
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+        } else {
+            input.type = "password";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+        }
+    }
+
+    document.getElementById('signupForm').addEventListener('submit', function () {
+        document.getElementById('signupBtn').disabled = true;
+        document.getElementById('spinner').classList.remove('d-none');
+    });
+</script>
+{% endblock %}

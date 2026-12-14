@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - QuestionGen{% endblock %}
+
+{% block content %}
+<div class="container-custom">
+    <h2>Welcome, {{ session.username }}!</h2>
+    <p class="text-center text-muted mb-4">Choose how you want to generate your MCQs:</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="dashboard-option-card">
+                <h3><i class="fas fa-file-alt"></i> From Text / Files</h3>
+                <p>Paste text or upload PDF/TXT files to generate MCQs using our NLP engine.</p>
+                <a href="#textFileInput" class="btn btn-primary btn-block" data-toggle="collapse" role="button" aria-expanded="false" aria-controls="textFileInput">
+                    Generate from Text/Files
+                </a>
+                <div class="collapse mt-3" id="textFileInput">
+                    <form action="{{ url_for('mcq.generate_mcqs') }}" method="POST" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="text_input">Enter Text Content:</label>
+                            <textarea class="form-control" id="text_input" name="text_input" rows="6" placeholder="Paste your text here..."></textarea>
+                            <small class="form-text text-muted">Provide text for MCQ generation. You can also upload files.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="files">Upload PDF/TXT Files:</label>
+                            <input type="file" id="files" name="files[]" multiple accept=".pdf,.txt" class="form-control-file">
+                            <small class="form-text text-muted">You can upload multiple PDF or TXT files.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="num_questions_text_file">Number of Questions:</label>
+                            <select class="form-control" id="num_questions_text_file" name="num_questions">
+                                <option value="5" selected>5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                                <option value="20">20</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-block">
+    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+    <span class="button-text">Generate</span>
+</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="dashboard-option-card">
+                <h3><i class="fas fa-magic"></i> AI Powered by Topic</h3>
+                <p>Let advanced AI generate MCQs on any topic you provide, with dynamic difficulty.</p>
+                <a href="#topicInput" class="btn btn-info btn-block" data-toggle="collapse" role="button" aria-expanded="false" aria-controls="topicInput">
+                    Generate with AI
+                </a>
+                <div class="collapse mt-3" id="topicInput">
+                    <form action="{{ url_for('mcq.generate_mcqs') }}" method="POST">
+                        <div class="form-group">
+                            <label for="topic_input">Enter a Topic:</label>
+                            <input type="text" class="form-control" id="topic_input" name="topic" placeholder="e.g., Photosynthesis, World War II" required>
+                            <small class="form-text text-muted">AI will generate questions based on its knowledge of the topic.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="num_questions_topic">Number of Questions:</label>
+                            <select class="form-control" id="num_questions_topic" name="num_questions">
+                                <option value="5" selected>5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                                <option value="20">20</option>
+                            </select>
+                        </div>
+                       <button type="submit" class="btn btn-success btn-block">
+    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+    <span class="button-text">Generate</span>
+</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-links mt-4 text-center">
+        <a href="{{ url_for('mcq.start_quiz') }}" class="btn btn-outline-primary m-2"><i class="fas fa-question-circle"></i> Start Quiz</a>
+        <a href="{{ url_for('core.leaderboard') }}" class="btn btn-outline-success m-2"><i class="fas fa-medal"></i> Leaderboard</a>
+        <a href="{{ url_for('user.history') }}" class="btn btn-outline-secondary m-2"><i class="fas fa-history"></i> Your History</a>
+        <a href="{{ url_for('user.profile') }}" class="btn btn-outline-info m-2"><i class="fas fa-user-circle"></i> Profile & Settings</a>
+        {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-dark m-2"><i class="fas fa-shield-alt"></i> Admin Panel</a>
+        {% endif %}
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger m-2"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</div>
+
+<script>
+    // Find all forms with the 'mcq-form' class
+    const mcqForms = document.querySelectorAll('.mcq-form');
+
+    // Add an event listener to each form
+    mcqForms.forEach(form => {
+        form.addEventListener('submit', function() {
+            // Find the button inside the submitted form
+            const button = form.querySelector('button[type="submit"]');
+            
+            // Find the spinner and the text elements inside the button
+            const spinner = button.querySelector('.spinner-border');
+            const buttonText = button.querySelector('.button-text');
+
+            // Disable the button to prevent multiple clicks
+            button.disabled = true;
+
+            // Show the spinner and hide the text
+            spinner.classList.remove('d-none');
+            buttonText.textContent = 'Generating...'; // Optional: change text
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - QuestionGen{% endblock %}
+
+{% block extra_styles %}
+    <style>
+        body {
+            background: linear-gradient(135deg, #f0e6ff, #ccb3ff); /* Purple-ish gradient */
+            padding-top: 30px;
+        }
+        .container-custom { /* Using the new generic container */
+            max-width: 900px;
+            padding: 50px;
+            text-align: center;
+            box-shadow: var(--shadow-medium);
+        }
+        .container-custom h1 {
+            color: var(--purple); /* Deep purple */
+            font-size: 2.3rem;
+            margin-bottom: 40px;
+        }
+        .admin-options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px; /* More space between buttons */
+            margin-bottom: 50px;
+        }
+        .btn-manage-users, .btn-view-history {
+            padding: 18px 35px;
+            border-radius: var(--border-radius-lg);
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            flex: 1; /* Allow buttons to grow */
+            max-width: 300px; /* Limit button width */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-manage-users {
+            background-color: var(--blue);
+            border-color: var(--blue);
+            color: white;
+        }
+        .btn-manage-users:hover {
+            background-color: var(--dark-blue);
+            border-color: var(--dark-blue);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .btn-view-history {
+            background-color: var(--primary-green);
+            border-color: var(--primary-green);
+            color: white;
+        }
+        .btn-view-history:hover {
+            background-color: var(--dark-green);
+            border-color: var(--dark-green);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .btn-manage-users i, .btn-view-history i {
+            margin-right: 12px;
+            font-size: 1.5rem;
+        }
+
+        .nav-links { /* Renamed from auth-links for admin context */
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        .nav-links a {
+            font-size: 1.1rem;
+            padding: 10px 20px;
+            border-radius: var(--border-radius-sm);
+            transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+            text-decoration: none;
+            color: var(--blue);
+            border: 1px solid var(--blue);
+            font-weight: 500;
+        }
+        .nav-links a:hover {
+            background-color: var(--blue);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .nav-links a[href*="logout"] {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+        .nav-links a[href*="logout"]:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container-custom {
+                padding: 40px 30px;
+            }
+            .container-custom h1 {
+                font-size: 2rem;
+            }
+            .admin-options {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            .btn-manage-users, .btn-view-history {
+                width: 90%;
+                font-size: 1.1rem;
+                padding: 15px 25px;
+            }
+            .btn-manage-users i, .btn-view-history i {
+                font-size: 1.2rem;
+            }
+            .nav-links {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            .nav-links a {
+                width: 80%;
+                max-width: 300px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="container-custom">
+        <h1><i class="fas fa-users-cog"></i> Admin Dashboard</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="admin-options">
+            <a href="{{ url_for('admin.manage_users') }}" class="btn btn-manage-users"><i class="fas fa-users"></i> Manage Users</a>
+            <a href="{{ url_for('admin.all_history') }}" class="btn btn-view-history"><i class="fas fa-clipboard-list"></i> View All History</a>
+        </div>
+
+        <div class="nav-links">
+            <a href="{{ url_for('core.dashboard') }}"><i class="fas fa-arrow-left"></i> Back to Main App</a>
+            <a href="{{ url_for('auth.logout') }}" class="btn-danger-custom"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}QuestionGen{% endblock %}</title>
+
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% if session.get('dark_mode') %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
+    {% endif %}
+
+    <style>
+        :root {
+            --primary-green: #28a745;
+            --dark-green: #218838;
+            --blue: #007bff;
+            --dark-blue: #0056b3;
+            --light-bg-gradient: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+            --light-bg: #f8f9fa;
+            --dark-text: #343a40;
+            --heading-text: #212529;
+            --card-bg: #ffffff;
+            --border-color: #dee2e6;
+            --shadow-light: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            --shadow-medium: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            --font-family-sans-serif: 'Poppins', sans-serif;
+            --border-radius-sm: 0.3rem;
+            --border-radius-lg: 0.8rem;
+            --transition-speed: 0.3s;
+        }
+        body {
+            font-family: var(--font-family-sans-serif);
+            background: var(--light-bg-gradient);
+            color: var(--dark-text);
+            min-height: 100vh;
+            padding-top: 70px;
+            display: flex;
+            flex-direction: column;
+        }
+        .navbar {
+            background-color: var(--card-bg);
+            box-shadow: var(--shadow-light);
+            border-bottom: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 10px 0;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-green) !important;
+            font-size: 1.7rem;
+            display: flex;
+            align-items: center;
+        }
+        .navbar-brand i {
+            margin-right: 8px;
+            color: var(--blue);
+        }
+        .navbar-nav .nav-link {
+            color: var(--dark-text) !important;
+            font-weight: 600;
+            margin-right: 15px;
+            transition: color var(--transition-speed);
+        }
+        .navbar-nav .nav-link:hover {
+            color: var(--blue) !important;
+        }
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+        footer {
+            background-color: var(--dark-text);
+            color: #f8f9fa;
+            text-align: center;
+            padding: 20px 0;
+            font-size: 0.9rem;
+        }
+        footer a {
+            color: #f8f9fa;
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+
+    {% block extra_styles %}{% endblock %}
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('core.home') }}">
+                <i class="fas fa-brain"></i> QuestionGEN
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    {% if session.get('user_id') %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('core.dashboard') }}">
+                                <i class="fas fa-home"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('mcq.start_quiz') }}">
+                                <i class="fas fa-question-circle"></i> Start Quiz
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('user.history') }}">
+                                <i class="fas fa-history"></i> History
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarContestDropdown" role="button" data-toggle="dropdown">
+                                <i class="fas fa-trophy"></i> Contests
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <a class="dropdown-item" href="{{ url_for('contest.create_contest') }}">Host New Contest</a>
+                                <a class="dropdown-item" href="{{ url_for('contest.contest_list') }}">Join a Contest</a>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('core.leaderboard') }}">
+                                <i class="fas fa-medal"></i> Leaderboard
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown">
+                                <i class="fas fa-user-circle"></i> {{ session.get('username', 'Guest') }}
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <a class="dropdown-item" href="{{ url_for('user.profile') }}">Profile & Settings</a>
+                                <a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a>
+                            </div>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.signup') }}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 QuestionGen. All Rights Reserved.</p>
+            <p><a href="{{ url_for('core.privacy_policy') }}">Privacy Policy</a> | <a href="{{ url_for('core.terms_of_service') }}">Terms of Service</a></p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

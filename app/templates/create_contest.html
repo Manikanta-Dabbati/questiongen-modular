@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Create New Contest - QuestionGen{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .container-custom {
+        max-width: 700px;
+        padding: 45px;
+        text-align: left;
+    }
+    .container-custom h1 {
+        color: var(--blue);
+        font-size: 2.3rem;
+        margin-bottom: 35px;
+        text-align: center;
+    }
+    .card-form {
+        background-color: var(--card-bg);
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-medium);
+        padding: 30px;
+        margin-top: 20px;
+    }
+    .form-group label {
+        font-weight: 600;
+        color: var(--dark-text);
+        margin-bottom: 8px;
+    }
+    .form-control, .btn {
+        border-radius: var(--border-radius-sm);
+    }
+    .btn-primary-custom {
+        background-color: var(--primary-green);
+        border-color: var(--primary-green);
+        color: white;
+        padding: 10px 20px;
+        font-size: 1.1rem;
+        transition: background-color 0.3s ease;
+        width: 100%;
+        margin-top: 20px;
+    }
+    .btn-primary-custom:hover {
+        background-color: var(--dark-green);
+        border-color: var(--dark-green);
+    }
+    .form-check-label {
+        font-weight: 400;
+    }
+    .form-check-input {
+        margin-right: 5px;
+    }
+    .form-text {
+        color: var(--secondary-text);
+        font-size: 0.85rem;
+    }
+    .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 30px;
+        color: var(--blue);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+    .back-link:hover {
+        color: var(--dark-blue);
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-custom">
+    <h1><i class="fas fa-pencil-alt"></i> Host a New Contest</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card-form">
+        <form method="POST" action="{{ url_for('contest.create_contest') }}">
+            <div class="form-group">
+                <label for="contest_name">Contest Name</label>
+                <input type="text" class="form-control" id="contest_name" name="contest_name" required placeholder="e.g., Physics Midterm Challenge">
+                <small class="form-text">Give your contest a memorable name.</small>
+            </div>
+            <div class="form-group">
+                <label for="description">Description (Optional)</label>
+                <textarea class="form-control" id="description" name="description" rows="3" placeholder="Briefly describe what this contest is about."></textarea>
+                <small class="form-text">Provide some context for participants.</small>
+            </div>
+   <div class="form-group">
+    <label for="quiz_set_id">Select Quiz Questions</label>
+    {% if user_mcq_sets %}
+        <select class="form-control" id="quiz_set_id" name="quiz_set_id" required>
+            <option value="">-- Select an MCQ Set --</option>
+            {% for mcq_set in user_mcq_sets %}
+                <option value="{{ mcq_set._id }}">
+    {{ mcq_set.timestamp.strftime('%Y-%m-%d %H:%M') }} - {{ mcq_set.source_content[:70] | default('No source text') }}{% if mcq_set.source_content and mcq_set.source_content|length > 70 %}...{% endif %}
+</option>         {% endfor %}
+        </select>
+    {% else %}
+        <p class="text-warning">No generated MCQs found. Please <a href="{{ url_for('core.dashboard') }}">generate some first</a>.</p>
+    {% endif %}
+    <small class="form-text text-muted">Choose from your previously generated MCQ sets.</small>
+</div>
+
+           <div class="form-group">
+    <label>Privacy Setting</label>
+    <div class="form-check">
+        <input class="form-check-input" type="radio" name="privacy_setting" id="privacy_public" value="public" checked>
+        <label class="form-check-label" for="privacy_public">
+            Public (Anyone with the link can join)
+        </label>
+    </div>
+    <div class="form-check">
+        <input class="form-check-input" type="radio" name="privacy_setting" id="privacy_private" value="private">
+        <label class="form-check-label" for="privacy_private">
+            Private (Requires host provided link or password protected)
+        </label>
+    </div>
+    <small class="form-text">Control who can join your contest.</small>
+</div>
+
+            <div class="form-group" id="password_group" style="display: none;">
+                <label for="password">Password (for Private Contests)</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="Optional password for private contests">
+                <small class="form-text text-muted">Leave blank for link-only private access.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="start_time">Start Time (Optional)</label>
+                <input type="datetime-local" class="form-control" id="start_time" name="start_time">
+                <small class="form-text text-muted">Contest will be active from this time. Leave blank to start immediately.</small>
+            </div>
+            <div class="form-group">
+                <label for="end_time">End Time (Optional)</label>
+                <input type="datetime-local" class="form-control" id="end_time" name="end_time" required>
+                <small class="form-text text-muted">Contest will become inactive after this time. This field is required.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary-custom"><i class="fas fa-plus-circle"></i> Create Contest</button>
+        </form>
+    </div>
+    <a href="{{ url_for('core.dashboard') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+</div>
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const privacyPublic = document.getElementById('privacy_public');
+        const privacyPrivate = document.getElementById('privacy_private');
+        const passwordGroup = document.getElementById('password_group');
+        const passwordInput = document.getElementById('password'); // Get the password input
+
+        function togglePasswordField() {
+            if (privacyPrivate.checked) {
+                passwordGroup.style.display = 'block';
+                // Make password required if private and checkbox is checked, adjust as needed
+                // For now, it's optional as per user's prompt ("password protected")
+                // passwordInput.setAttribute('required', 'required'); 
+            } else {
+                passwordGroup.style.display = 'none';
+                passwordInput.removeAttribute('required');
+                passwordInput.value = ''; // Clear password when hidden
+            }
+        }
+
+        privacyPublic.addEventListener('change', togglePasswordField);
+        privacyPrivate.addEventListener('change', togglePasswordField);
+
+        // Set default values for date/time inputs if they are empty
+        const startTimeInput = document.getElementById('start_time');
+        const endTimeInput = document.getElementById('end_time');
+
+        // Initialize display based on default checked status
+        togglePasswordField();
+    });
+</script>
+{% endblock %}
+{% endblock %}

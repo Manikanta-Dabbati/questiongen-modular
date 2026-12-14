@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Generate MCQs by Topic{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-lg p-4 custom-card-width mx-auto">
+        <h2 class="card-title text-center mb-4">Generate MCQs by Topic (AI Powered)</h2>
+        <form action="{{ url_for('generate_mcqs') }}" method="POST" enctype="multipart/form-data">
+    <h2>Generate MCQs</h2>
+
+    <div class="form-group">
+        <label for="text_input">Enter Text (Optional):</label>
+        <textarea class="form-control" id="text_input" name="text_input" rows="6" placeholder="Paste your text here..."></textarea>
+    </div>
+
+    <div class="form-group">
+        <label for="files">Upload PDF/TXT Files (Optional):</label>
+        <input type="file" class="form-control-file" id="files" name="files[]" multiple accept=".pdf,.txt">
+        <small class="form-text text-muted">Supports PDF and TXT files. You can upload multiple files.</small>
+    </div>
+
+    <hr> <div class="form-group">
+        <label for="topic_input">Or, Enter a Topic (e.g., "Photosynthesis", "World War II"):</label>
+        <input type="text" class="form-control" id="topic_input" name="topic" placeholder="Enter topic name">
+    </div>
+
+    <div class="form-group">
+        <label for="num_questions">Number of MCQs (1-10):</label>
+        <input type="number" class="form-control" id="num_questions" name="num_questions" value="5" min="1" max="10">
+    </div>
+
+    <button type="submit" class="btn btn-primary-custom btn-lg"><i class="fas fa-magic"></i> Generate MCQs with AI</button>
+</form>
+    </div>
+</div>
+{% endblock %}

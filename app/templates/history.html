@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Your Activity History - QuestionGen{% endblock %}
+
+{% block extra_styles %}
+    <style>
+        body {
+            background: linear-gradient(135deg, #e6ffe6, #b3ffb3); /* Light green gradient */
+            padding-top: 30px;
+            padding-bottom: 50px;
+        }
+        .container-custom { /* Using the new generic container */
+            max-width: 900px;
+            padding: 45px;
+            text-align: left;
+            box-shadow: var(--shadow-medium);
+        }
+        .container-custom h1 {
+            color: var(--primary-green);
+            font-size: 2.3rem;
+            margin-bottom: 35px;
+            text-align: center;
+        }
+        .history-card {
+            background-color: #fcfcfc;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .history-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+        .history-card .card-header {
+            background-color: #eaf7ed; /* Light green header */
+            color: #155724;
+            padding: 15px 25px;
+            border-bottom: 1px solid #c3e6cb;
+            border-top-left-radius: var(--border-radius-sm);
+            border-top-right-radius: var(--border-radius-sm);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+        .history-card .card-body {
+            padding: 25px;
+        }
+        .history-item-toggle {
+            cursor: pointer;
+            color: var(--blue);
+            font-weight: 600;
+        }
+        .history-item-toggle:hover {
+            color: var(--dark-blue);
+            text-decoration: underline;
+        }
+        .history-details {
+            margin-top: 20px;
+            border-top: 1px dashed #eee;
+            padding-top: 20px;
+        }
+        .history-details h6 {
+            color: #555;
+            margin-bottom: 15px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .history-details ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .history-details ul li {
+            margin-bottom: 10px;
+            font-size: 1rem;
+            color: #444;
+        }
+        .history-details ul li strong {
+            color: #333;
+        }
+        .history-details .text-success {
+            color: var(--primary-green) !important;
+            font-weight: 600;
+        }
+        .history-details .text-danger {
+            color: #dc3545 !important;
+            font-weight: 600;
+        }
+        .correct-answer-text {
+            font-weight: 600;
+            margin-top: 10px;
+            color: #555;
+        }
+        .correct-answer-text strong {
+            color: var(--primary-green);
+        }
+        .no-history {
+            font-size: 1.1rem;
+            color: #777;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 40px;
+            padding: 12px 25px;
+            background-color: var(--blue);
+            color: white;
+            border-radius: var(--border-radius-sm);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .back-link:hover {
+            background-color: var(--dark-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container-custom {
+                padding: 30px 20px;
+            }
+            .container-custom h1 {
+                font-size: 2rem;
+            }
+            .history-card .card-header {
+                font-size: 1rem;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .history-item-toggle {
+                margin-top: 10px;
+            }
+            .back-link {
+                width: 90%;
+                max-width: 300px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="container-custom">
+        <h1><i class="fas fa-history"></i> Your Activity History</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if history_items %}
+            {% for item in history_items %}
+                <div class="card history-card">
+                    <div class="card-header">
+                        <span>
+                            {% if item.get('type') == 'quiz_completed' %}
+                                <i class="fas fa-question-circle"></i> Quiz completed on {{ item.get('timestamp').strftime('%Y-%m-%d %H:%M') }}
+                            {% elif item.get('type') == 'generation' %}
+                                {% if item.get('source') == 'text' %}
+                                    <i class="fas fa-file-alt"></i> MCQs generated from Text on {{ item.get('timestamp').strftime('%Y-%m-%d %H:%M') }}
+                                {% elif item.get('source') == 'file' %}
+                                    <i class="fas fa-file-upload"></i> MCQs generated from Files on {{ item.get('timestamp').strftime('%Y-%m-%d %H:%M') }}
+                                {% elif item.get('source') == 'topic' %}
+                                    <i class="fas fa-magic"></i> MCQs generated by AI (Topic) on {{ item.get('timestamp').strftime('%Y-%m-%d %H:%M') }}
+                                {% else %}
+                                    <i class="fas fa-cogs"></i> MCQs generated on {{ item.get('timestamp').strftime('%Y-%m-%d %H:%M') }}
+                                {% endif %}
+                            {% endif %}
+                        </span>
+                        <a class="history-item-toggle" data-toggle="collapse" href="#details-{{ item.get('_id') }}" role="button" aria-expanded="false" aria-controls="details-{{ item.get('_id') }}">
+                            View Details <i class="fas fa-chevron-down"></i>
+                        </a>
+                    </div>
+                    <div class="collapse" id="details-{{ item.get('_id') }}">
+                        <div class="card-body history-details">
+                            {% if item.get('type') == 'quiz_completed' and item.get('answers_details') %}
+                                <p><strong>Score:</strong> {{ item.get('score', 0) }}/{{ item.get('total_questions', 0) }}</p>
+                                <h6>Questions:</h6>
+                                <ol class="list-unstyled">
+                                    {% for details in item.get('answers_details', []) %}
+                                        <li>
+                                            <p><strong>Q{{ loop.index }}.</strong> {{ details.get('question') }}</p>
+                                            <ul class="list-group list-group-flush">
+                                                {% for option in details.get('options', []) %}
+                                                    <li class="list-group-item">
+                                                        {{ option.get('label') }}. {{ option.get('text') }}
+                                                        {% if option.get('label') == details.get('user_choice') %}
+                                                            {% if details.get('is_correct') %}
+                                                                <span class="text-success ml-2"><i class="fas fa-check-circle"></i> (Your Answer - Correct)</span>
+                                                            {% else %}
+                                                                <span class="text-danger ml-2"><i class="fas fa-times-circle"></i> (Your Answer - Incorrect)</span>
+                                                            {% endif %}
+                                                        {% endif %}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                            <p class="correct-answer-text"><strong>Correct Answer:</strong> {{ details.get('correct_answer_label') }}. {{ details.get('correct_answer_text') | default('N/A') }}</p>
+                                            <hr>
+                                        </li>
+                                    {% endfor %}
+                                </ol>
+                            {% elif item.get('type') == 'generation' and item.get('mcqs') %}
+                                <p><strong>Source:</strong> {{ item.get('source') | default('N/A') | capitalize }}</p>
+                                <p><strong>Questions Generated:</strong> {{ item.get('num_questions', 0) }}</p>
+                                <h6>Generated MCQs:</h6>
+                                <ol class="list-unstyled">
+                                    {% for mcq in item.get('mcqs', []) %}
+                                        <li>
+                                            <p><strong>Q{{ loop.index }}.</strong> {{ mcq.get('question') }}</p>
+                                            <ul class="list-group list-group-flush">
+                                                {% for option in mcq.get('options', []) %}
+                                                    <li class="list-group-item">
+                                                        {{ option.get('label') }}. {{ option.get('text') }}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                            <p class="correct-answer-text"><strong>Answer:</strong> {{ mcq.get('answer') }}. {{ mcq.get('answer_text') | default('N/A') }}</p>
+                                            <hr>
+                                        </li>
+                                    {% endfor %}
+                                </ol>
+                            {% else %}
+                                <p>No detailed information available for this entry.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-history">No activity history available yet. Generate some MCQs or take a quiz!</p>
+        {% endif %}
+        <a href="{{ url_for('core.dashboard') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Generator</a>
+    </div>
+{% endblock %}

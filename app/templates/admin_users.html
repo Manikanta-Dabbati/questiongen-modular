@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Admin Panel{% endblock %}
+
+{% block extra_styles %}
+    <style>
+        body {
+            background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+            padding-top: 30px;
+            padding-bottom: 50px;
+        }
+        .container-custom {
+            max-width: 1000px;
+            padding: 45px;
+            text-align: left;
+            box-shadow: var(--shadow-medium);
+        }
+        .container-custom h1 {
+            color: var(--heading-color);
+            font-size: 2.3rem;
+            margin-bottom: 35px;
+            text-align: center;
+        }
+        .user-card {
+            background-color: #fcfcfc;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+        }
+        .user-info {
+            flex-grow: 1;
+            margin-right: 20px;
+        }
+        .user-info p {
+            margin-bottom: 5px;
+            font-size: 1.05rem;
+            color: #444;
+        }
+        .user-info p strong {
+            color: #333;
+            font-weight: 700;
+        }
+        .user-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn-action {
+            padding: 10px 18px;
+            border-radius: var(--border-radius-sm);
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .btn-action.btn-promote {
+            background-color: var(--primary-green);
+            color: white;
+        }
+        .btn-action.btn-promote:hover {
+            background-color: var(--dark-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .btn-action.btn-demote {
+            background-color: #ffc107;
+            color: #333;
+        }
+        .btn-action.btn-demote:hover {
+            background-color: #e0a800;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .btn-action.btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-action.btn-delete:hover {
+            background-color: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .btn-action:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+        .no-users {
+            font-size: 1.1rem;
+            color: #777;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 40px;
+            padding: 12px 25px;
+            background-color: var(--blue);
+            color: white;
+            border-radius: var(--border-radius-sm);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .back-link:hover {
+            background-color: var(--dark-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container-custom {
+                padding: 30px 20px;
+            }
+            .container-custom h1 {
+                font-size: 2rem;
+            }
+            .user-card {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 20px;
+            }
+            .user-info {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            .user-actions {
+                width: 100%;
+                justify-content: center;
+            }
+            .btn-action {
+                flex: 1 1 auto;
+                max-width: 100%;
+                font-size: 0.9rem;
+            }
+            .back-link {
+                width: 90%;
+                max-width: 300px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="container-custom">
+        <h1><i class="fas fa-users"></i> Manage Users</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if users %}
+            {% for user in users %}
+                <div class="user-card">
+                    <div class="user-info">
+                        <p><strong>Username:</strong> {{ user.username }}</p>
+                        <p><strong>Role:</strong> <span class="badge badge-{% if user.role == 'admin' %}primary{% else %}secondary{% endif %}">{{ user.role | capitalize }}</span></p>
+                    </div>
+                    <div class="user-actions">
+                        {# Promote/Demote User #}
+                        <form action="{{ url_for('admin.toggle_role', user_id=user._id) }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn-action {% if user.role == 'admin' %}btn-demote{% else %}btn-promote{% endif %}"
+                                {% if user._id|string == session['user_id'] %}disabled title="Cannot change your own role"{% endif %}>
+                                {% if user.role == 'admin' %}<i class="fas fa-user-times"></i> Demote to User{% else %}<i class="fas fa-user-shield"></i> Promote to Admin{% endif %}
+                            </button>
+                        </form>
+                        {# Delete User #}
+                        <form action="{{ url_for('admin.delete_user', user_id=user._id) }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn-action btn-delete"
+                                {% if user._id|string == session['user_id'] %}disabled title="Cannot delete your own account" {% else %}onclick="return confirm('Are you sure you want to delete user {{ user.username }} and all their history? This cannot be undone.');"{% endif %}>
+                                <i class="fas fa-trash-alt"></i> Delete User
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-users">No users registered yet.</p>
+        {% endif %}
+        <a href="{{ url_for('admin.dashboard') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Admin Dashboard</a>
+    </div>
+{% endblock %}

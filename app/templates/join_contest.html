@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Join Contest - {{ contest.contest_name }}{% endblock %}
+
+{% block content %}
+<div class="container-custom">
+    <h1><i class="fas fa-handshake"></i> Join Contest: {{ contest.contest_name }}</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="contest-details-card">
+        <p><strong>Description:</strong> {{ contest.description if contest.description else 'No description provided.' }}</p>
+        <p><strong>Hosted by:</strong> {{ contest.host_username }}</p>
+        <p>
+            <strong>Status:</strong>
+            {% if contest.status == 'active' %}
+                <span class="badge badge-success">{{ contest.status.capitalize() }}</span>
+            {% elif contest.status == 'upcoming' %}
+                <span class="badge badge-info">{{ contest.status.capitalize() }}</span>
+            {% else %} {# ended / completed #}
+                <span class="badge badge-secondary">{{ contest.status.capitalize() }}</span>
+            {% endif %}
+            {% if contest.end_time %}
+                (Ends: {{ contest.end_time.strftime('%Y-%m-%d %H:%M') }})
+            {% endif %}
+        </p>
+        <p>
+            <strong>Privacy:</strong>
+            {% if contest.privacy_setting == 'public' %}
+                Public
+            {% else %}
+                Private
+                {% if contest.password %}
+                    <i class="fas fa-lock" title="Password Protected"></i>
+                {% else %}
+                    <i class="fas fa-link" title="Link Access Only"></i>
+                {% endif %}
+            {% endif %}
+        </p>
+        <p><strong>Number of Questions:</strong> {{ contest.num_questions }}</p>
+
+        {% if requires_password %}
+            <form action="{{ url_for('join_contest', unique_link_id=contest.unique_link_id) }}" method="POST">
+                <div class="form-group">
+                    <label for="password">Enter Password:</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary-custom btn-lg"><i class="fas fa-key"></i> Submit Password</button>
+            </form>
+        {% elif contest.status == 'active' %}
+            <form action="{{ url_for('join_contest', unique_link_id=contest.unique_link_id) }}" method="POST">
+                <button type="submit" class="btn btn-primary-custom btn-lg"><i class="fas fa-play-circle"></i> Start Quiz</button>
+            </form>
+        {% else %}
+            <p class="text-warning">This contest is currently {{ contest.status }}. You cannot start the quiz.</p>
+        {% endif %}
+        
+        <div class="mt-4">
+            <a href="{{ url_for('contest_leaderboard', contest_id=contest.unique_link_id) }}" class="btn btn-info-custom btn-sm">
+                <i class="fas fa-medal"></i> View Leaderboard
+            </a>
+        </div>
+    </div>
+
+    <a href="{{ url_for('contest_list') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Contests</a>
+</div>
+{% endblock %}
